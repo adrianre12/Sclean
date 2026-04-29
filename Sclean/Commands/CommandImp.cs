@@ -2,7 +2,6 @@
 using Sandbox.Game.Entities;
 using Sandbox.Game.EntityComponents;
 using Sandbox.Game.World;
-using System.Windows.Controls;
 using VRageMath;
 
 namespace Sclean.Commands
@@ -180,7 +179,7 @@ namespace Sclean.Commands
         }
 
         /// <summary>
-        /// Scan all the grids to find those elegable for removal by grid features (powered etc) and Scrap Beacon positions.
+        /// Scan all the grids to find those eligible for removal by grid features (powered etc) and Scrap Beacon positions.
         /// </summary>
         /// <returns></returns>
         public static GridData GetGridData()
@@ -300,7 +299,7 @@ namespace Sclean.Commands
             };
 
             MyResourceSourceComponent? component;
-            string endsWith = ScleanPlugin.Instance.Config.BeaconSubtype;
+            var protectionSubtypes = ScleanPlugin.Instance.Config.ProtectionSubtypes;
             gridInfo.OwnerId = FindOwner(grid.BigOwners);
 
             if (gridInfo.OwnerId == 0L)
@@ -310,11 +309,11 @@ namespace Sclean.Commands
             else
                 gridInfo.Owner = OwnerType.Player;
 
-            foreach (var block in ((MyCubeGrid)grid).GetFatBlocks())
+            foreach (var block in grid.GetFatBlocks())
             {
                 //Log.Info($"grid name>{grid.DisplayName} TypeId: {block.BlockDefinition.Id.TypeId.ToString()}");
-
-                if (block.BlockDefinition.Id.SubtypeId.ToString().EndsWith(endsWith))
+                var subtypeId = block.BlockDefinition.Id.SubtypeId.ToString();
+                if (protectionSubtypes.Any(subtypeId.EndsWith))
                 {
                     //Log.Info($"grid name>{grid.DisplayName} Found SubtypeId: {block.BlockDefinition.Id.SubtypeId}");
                     gridInfo.BeaconInfos.Add(new ProtectorInfo
